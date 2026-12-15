@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
+import * as stylex from '@stylexjs/stylex';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
@@ -20,6 +21,18 @@ interface CartQuoteDrawerProps {
   onClearCart: () => void;
 }
 
+const styles = stylex.create({
+  honeypot: {
+    position: 'absolute',
+    left: '-9999px',
+    width: '1px',
+    height: '1px',
+    overflow: 'hidden',
+    opacity: 0,
+    pointerEvents: 'none',
+  },
+});
+
 export function CartQuoteDrawer({
   isOpen,
   items,
@@ -35,6 +48,14 @@ export function CartQuoteDrawer({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [honeypotWebsite, setHoneypotWebsite] = useState('');
+  const [formLoadedAt, setFormLoadedAt] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (isOpen) {
+      setFormLoadedAt(Date.now());
+    }
+  }, [isOpen]);
 
   const subtotalAud = items.reduce(
     (sum, item) => sum + item.priceAud * item.quantity,
@@ -90,6 +111,8 @@ export function CartQuoteDrawer({
           zeroAccessAcknowledged: true,
           notes: noteParts.join(' | '),
           turnstileToken: turnstileToken || undefined,
+          website: honeypotWebsite,
+          formLoadedAt,
           items: items.map((item) => ({
             id: item.id,
             title: `${item.title} (${item.subtitle})`,
@@ -305,6 +328,16 @@ export function CartQuoteDrawer({
                 value={postcode}
                 onChange={setPostcode}
                 isOptional
+              />
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={honeypotWebsite}
+                onChange={(e) => setHoneypotWebsite(e.target.value)}
+                {...stylex.props(styles.honeypot)}
               />
               <TurnstileWidget action="quote" onToken={setTurnstileToken} />
               <Text type="supporting" color="secondary">

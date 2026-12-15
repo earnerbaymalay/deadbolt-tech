@@ -1,4 +1,5 @@
 import {useMemo, useState} from 'react';
+import * as stylex from '@stylexjs/stylex';
 import {
   ArrowLeft,
   ArrowRight,
@@ -33,6 +34,18 @@ import type {PageProps} from '../types';
 
 const EXPRESS_KIT_AUD = 18;
 
+const styles = stylex.create({
+  honeypot: {
+    position: 'absolute',
+    left: '-9999px',
+    width: '1px',
+    height: '1px',
+    overflow: 'hidden',
+    opacity: 0,
+    pointerEvents: 'none',
+  },
+});
+
 export function RepairPage({onAddToCart, onNavigate}: PageProps) {
   const [step, setStep] = useState<'1' | '2' | '3'>('1');
   const [selectedServiceId, setSelectedServiceId] = useState<string>(
@@ -55,6 +68,8 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookingRef, setBookingRef] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [honeypotWebsite, setHoneypotWebsite] = useState('');
+  const [formLoadedAt] = useState(() => Date.now());
 
   const activeService = useMemo(
     () =>
@@ -126,6 +141,8 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
           zeroAccessAcknowledged: ackNoPasscode && ackRepairMode,
           notes: combinedNotes,
           turnstileToken: turnstileToken || undefined,
+          website: honeypotWebsite,
+          formLoadedAt,
           items: [
             {
               id: activeService.id,
@@ -351,6 +368,17 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
                 onChange={setIncludeExpressKit}
               />
 
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={honeypotWebsite}
+                onChange={(e) => setHoneypotWebsite(e.target.value)}
+                {...stylex.props(styles.honeypot)}
+              />
+
               <TurnstileWidget action="repair" onToken={setTurnstileToken} />
 
               <HStack hAlign="between" gap={3} wrap="wrap">
@@ -440,6 +468,17 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
                 value={notes}
                 onChange={setNotes}
                 isOptional
+              />
+
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={honeypotWebsite}
+                onChange={(e) => setHoneypotWebsite(e.target.value)}
+                {...stylex.props(styles.honeypot)}
               />
 
               <TurnstileWidget action="repair" onToken={setTurnstileToken} />

@@ -34,6 +34,8 @@ interface IntakePayload {
   zeroAccessAcknowledged?: boolean;
   notes?: string;
   turnstileToken?: string;
+  website?: string;
+  formLoadedAt?: number;
   items?: Array<{ id: string; title: string; qty: number; priceAud: number }>;
 }
 
@@ -116,10 +118,34 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
-  const customerName = payload.customerName?.trim();
-  const contactEmail = payload.contactEmail?.trim();
-  const deviceModel = payload.deviceModel?.trim();
-  const serviceRequested = payload.serviceRequested?.trim();
+  if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
+    // Honeypot triggered by automated bot — sinkhole without writing to D1 or Discord.
+    return jsonResponse(
+      {
+        ok: true,
+        referenceId: generateReferenceId(),
+        receivedAt: new Date().toISOString(),
+        message: 'Intake logged.',
+      },
+      201,
+    );
+  }
+
+  if (
+    typeof payload.formLoadedAt === 'number' &&
+    Number.isFinite(payload.formLoadedAt) &&
+    Date.now() - payload.formLoadedAt < 1500
+  ) {
+    return jsonResponse(
+      { ok: false, error: 'Submission was too fast. Please wait a moment and try again.' },
+      429,
+    );
+  }
+
+  const customerName = payload.customerName?.trim().slice(0, 120);
+  const contactEmail = payload.contactEmail?.trim().slice(0, 160);
+  const deviceModel = payload.deviceModel?.trim().slice(0, 160);
+  const serviceRequested = payload.serviceRequested?.trim().slice(0, 240);
 
   if (!customerName || !contactEmail || !contactEmail.includes('@')) {
     return jsonResponse(
@@ -152,13 +178,13 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     pillar: payload.pillar ?? 'quote',
     customerName,
     contactEmail,
-    stateOrPostcode: payload.stateOrPostcode?.trim() || 'AU',
+    stateOrPostcode: payload.stateOrPostcode?.trim().slice(0, 32) || 'AU',
     deviceModel,
     serviceRequested,
-    gradeOrCondition: payload.gradeOrCondition?.trim() || 'Unspecified',
+    gradeOrCondition: payload.gradeOrCondition?.trim().slice(0, 64) || 'Unspecified',
     zeroAccessAcknowledged: Boolean(payload.zeroAccessAcknowledged),
-    notes: payload.notes?.trim() || '',
-    items: Array.isArray(payload.items) ? payload.items : [],
+    notes: payload.notes?.trim().slice(0, 1500) || '',
+    items: Array.isArray(payload.items) ? payload.items.slice(0, 20) : [],
   };
 
   if (env.DB) {
