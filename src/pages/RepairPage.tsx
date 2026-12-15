@@ -25,6 +25,10 @@ import {Switch} from '@astryxdesign/core/Switch';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {BRAND, REPAIR_SERVICES} from '../data/catalog';
+import {
+  isTurnstileEnabled,
+  TurnstileWidget,
+} from '../components/TurnstileWidget';
 import type {PageProps} from '../types';
 
 const EXPRESS_KIT_AUD = 18;
@@ -50,6 +54,7 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookingRef, setBookingRef] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const activeService = useMemo(
     () =>
@@ -88,6 +93,11 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
       return;
     }
 
+    if (isTurnstileEnabled && !turnstileToken) {
+      setSubmitError('Please complete the anti-spam verification check below.');
+      return;
+    }
+
     setSubmitError(null);
     setBookingRef(null);
     setIsSubmitting(true);
@@ -115,6 +125,7 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
           serviceRequested: activeService.fault,
           zeroAccessAcknowledged: ackNoPasscode && ackRepairMode,
           notes: combinedNotes,
+          turnstileToken: turnstileToken || undefined,
           items: [
             {
               id: activeService.id,
@@ -340,6 +351,8 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
                 onChange={setIncludeExpressKit}
               />
 
+              <TurnstileWidget action="repair" onToken={setTurnstileToken} />
+
               <HStack hAlign="between" gap={3} wrap="wrap">
                 <Button
                   label="Back"
@@ -428,6 +441,8 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
                 onChange={setNotes}
                 isOptional
               />
+
+              <TurnstileWidget action="repair" onToken={setTurnstileToken} />
 
               <HStack hAlign="between" gap={3} wrap="wrap">
                 <Button

@@ -9,6 +9,7 @@ import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {BRAND} from '../data/catalog';
+import {isTurnstileEnabled, TurnstileWidget} from './TurnstileWidget';
 import type {CartItem} from '../types';
 
 interface CartQuoteDrawerProps {
@@ -33,6 +34,7 @@ export function CartQuoteDrawer({
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const subtotalAud = items.reduce(
     (sum, item) => sum + item.priceAud * item.quantity,
@@ -54,6 +56,11 @@ export function CartQuoteDrawer({
       setSubmitError(
         'Please enter a valid reply email containing "@" (add any Signal or Matrix handle in the optional field below).',
       );
+      return;
+    }
+
+    if (isTurnstileEnabled && !turnstileToken) {
+      setSubmitError('Please complete the anti-spam verification check below.');
       return;
     }
 
@@ -82,6 +89,7 @@ export function CartQuoteDrawer({
           serviceRequested,
           zeroAccessAcknowledged: true,
           notes: noteParts.join(' | '),
+          turnstileToken: turnstileToken || undefined,
           items: items.map((item) => ({
             id: item.id,
             title: `${item.title} (${item.subtitle})`,
@@ -173,7 +181,12 @@ export function CartQuoteDrawer({
               size="md"
               onClick={() => {
                 setSubmittedRef(null);
-                setSubmitError(null);
+                if (isTurnstileEnabled && !turnstileToken) {
+      setSubmitError('Please complete the anti-spam verification check below.');
+      return;
+    }
+
+    setSubmitError(null);
                 setCustomerName('');
                 setContactEmail('');
                 setSignalHandle('');
@@ -293,6 +306,7 @@ export function CartQuoteDrawer({
                 onChange={setPostcode}
                 isOptional
               />
+              <TurnstileWidget action="quote" onToken={setTurnstileToken} />
               <Text type="supporting" color="secondary">
                 Ready for PayID ({BRAND.payId}, $0 surcharge) or Stripe Payment
                 Link (1.65% + A$0.30).

@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "deadbolt-tech",
+  "compatibility_date": "2026-04-01",
+  "pages_build_output_dir": "dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "deadbolt-tech-intake",
+      "database_id": "c555bd8c-35a6-4438-8d1c-445a75cad922"
+    }
+  ]
+}

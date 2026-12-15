@@ -191,13 +191,48 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
 
   if (env.INTAKE_WEBHOOK_URL) {
     try {
+      const isDiscord =
+        env.INTAKE_WEBHOOK_URL.includes('discord.com/api/webhooks/') ||
+        env.INTAKE_WEBHOOK_URL.includes('discordapp.com/api/webhooks/');
+
+      const webhookBody = isDiscord
+        ? {
+            content: `🔒 **New Deadbolt Tech Intake** — \`${record.referenceId}\` (${record.pillar.toUpperCase()})`,
+            embeds: [
+              {
+                title: `${record.deviceModel} — ${record.serviceRequested}`,
+                color: 0x2563eb,
+                fields: [
+                  {name: 'Reference', value: `\`${record.referenceId}\``, inline: true},
+                  {name: 'Pillar', value: record.pillar.toUpperCase(), inline: true},
+                  {name: 'Location', value: record.stateOrPostcode, inline: true},
+                  {name: 'Customer', value: record.customerName, inline: true},
+                  {name: 'Reply Email', value: record.contactEmail, inline: true},
+                  {
+                    name: 'Zero-Access Ack',
+                    value: record.zeroAccessAcknowledged ? 'Yes' : 'No',
+                    inline: true,
+                  },
+                  {
+                    name: 'Notes',
+                    value: (record.notes || 'None').slice(0, 1000),
+                    inline: false,
+                  },
+                ],
+                timestamp: record.receivedAt,
+                footer: {text: 'Deadbolt Tech · Cloudflare Pages Intake'},
+              },
+            ],
+          }
+        : {
+            text: `Deadbolt Tech Intake ${referenceId} (${record.pillar}): ${record.deviceModel} — ${record.serviceRequested}`,
+            record,
+          };
+
       await fetch(env.INTAKE_WEBHOOK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: `Deadbolt Tech Intake ${referenceId} (${record.pillar}): ${record.deviceModel} — ${record.serviceRequested}`,
-          record,
-        }),
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(webhookBody),
       });
     } catch {
       // Non-blocking: intake receipt still succeeds if webhook is temporarily unreachable.
