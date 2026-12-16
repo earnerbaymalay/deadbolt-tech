@@ -15,10 +15,10 @@ export const NAV_ITEMS: ReadonlyArray<{
   label: string;
 }> = [
   {id: 'home', href: '/', label: 'Home'},
-  {id: 'phones', href: '/phones', label: 'Encrypted Phones'},
-  {id: 'hardening', href: '/hardening', label: 'Hardening & Network'},
-  {id: 'repair', href: '/repair', label: 'Zero-Access Repair'},
-  {id: 'trust', href: '/trust', label: 'Trust & Verification'},
+  {id: 'phones', href: '/phones', label: 'Private Phones'},
+  {id: 'hardening', href: '/hardening', label: 'Laptops & Wi-Fi'},
+  {id: 'repair', href: '/repair', label: 'Repairs'},
+  {id: 'trust', href: '/trust', label: 'Trust & FAQ'},
 ];
 
 interface SiteHeaderProps {
@@ -59,7 +59,7 @@ export function SiteHeader({
       ))}
       endContent={
         <HStack gap={2} vAlign="center">
-          {!isCompact && <Badge variant="info" label="AU MAIL-IN" />}
+          {!isCompact && <Badge variant="info" label="AU EXPRESS MAIL-IN" />}
           <Button
             label={quoteLabel}
             size="md"

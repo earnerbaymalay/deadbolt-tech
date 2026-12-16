@@ -24,10 +24,10 @@ import {BRAND, GRADES} from '../data/catalog';
 import type {DeviceGrade, PageId, PageProps} from '../types';
 
 const TELEMETRY_PILLS = [
-  'Titan M2 Verified Boot',
-  'Zero-Access Repair Mode',
-  '12–24 Mo ACL Warranty',
-  'AusPost Express Tamper-Sealed',
+  'No Google Tracking',
+  'Never Need Your PIN',
+  '12–24 Mo AU Warranty',
+  'Tamper-Sealed AusPost Express',
 ] as const;
 
 const PILLARS: {
@@ -44,49 +44,49 @@ const PILLARS: {
   {
     id: 'pillar-phones',
     page: 'phones',
-    badge: 'GrapheneOS',
+    badge: 'No Tracking',
     badgeVariant: 'info',
-    title: 'Encrypted Pixels',
+    title: 'Private Pixels',
     priceHint: 'From A$460',
     summary:
-      'Refurbished & Open-Box Google Pixels flashed with GrapheneOS, locked bootloader, Titan M2 verified boot receipt, and optional banking profile.',
+      'Refurbished & Open-Box Google Pixels set up with GrapheneOS — no bloatware, no tracking, and Australian banking apps still work.',
     cta: 'Browse Pixels',
     icon: Smartphone,
   },
   {
     id: 'pillar-laptops',
     page: 'hardening',
-    badge: 'LUKS2 + TPM2',
+    badge: 'Encrypted',
     badgeVariant: 'info',
-    title: 'Laptop Hardening',
+    title: 'Laptop Security',
     priceHint: 'From A$249',
     summary:
-      'BYO mail-in hardening (A$249) or turnkey ThinkPads (A$1,290+) with LUKS2 full-disk encryption, UEFI supervisor lock, and FIDO2 YubiKey unlock.',
-    cta: 'Configure Laptop',
+      'Mail in your own laptop (A$249) or buy a ready-to-go ThinkPad (A$1,290+) with full-disk encryption and secure login.',
+    cta: 'View Laptops',
     icon: Laptop,
   },
   {
     id: 'pillar-network',
     page: 'hardening',
-    badge: 'WireGuard + VLAN',
+    badge: 'Built-In VPN',
     badgeVariant: 'info',
-    title: 'Network Security',
+    title: 'Home & Travel Wi-Fi',
     priceHint: 'From A$229',
     summary:
-      'Pre-hardened GL.iNet travel routers, OpenWrt home gateways, and OPNsense SOHO firewalls with kill-switch VPN and encrypted DNS.',
-    cta: 'Explore Routers',
+      'Plug-and-play travel and home routers with built-in VPN protection and automatic ad & tracker blocking.',
+    cta: 'View Routers',
     icon: Router,
   },
   {
     id: 'pillar-repair',
     page: 'repair',
-    badge: 'Repair Mode',
+    badge: 'Keep Your PIN',
     badgeVariant: 'success',
-    title: 'Zero-Access Repair',
+    title: 'Passcode-Free Repair',
     priceHint: 'From A$139',
     summary:
-      'OEM OLED, battery, and port repairs using Android/Apple Repair Mode and tamper-evident AusPost Express kits. Your PIN stays yours.',
-    cta: 'Book Mail-In Repair',
+      'Genuine-grade screen, battery, and port repairs using Repair Mode and tamper-sealed Express Post. Your PIN stays private.',
+    cta: 'Book a Repair',
     icon: Wrench,
   },
 ];
@@ -94,27 +94,27 @@ const PILLARS: {
 const MAIL_IN_STEPS = [
   {
     step: '01',
-    title: 'Configure or Book Online',
+    title: 'Order or Book Online',
     detail:
-      'Select your hardened device or book a zero-access repair. Receive an instant AUD quote and privacy-minimal reference.',
+      'Pick your device or repair online and get an instant AUD quote — no account signup needed.',
   },
   {
     step: '02',
-    title: 'Tamper-Sealed AusPost Express',
+    title: 'Tamper-Sealed Express Post',
     detail:
-      'We dispatch a plain AusPost Express mailer with a serialized void-evident seal (DBT-AU-YYYYMMDD-XXXX) for inbound or outbound transit.',
+      'We ship via plain AusPost Express with a numbered security seal (DBT-AU-YYYYMMDD-XXXX) you can check on arrival.',
   },
   {
     step: '03',
-    title: 'Zero-Access Bench Work',
+    title: 'Setup or Repair (No PIN Needed)',
     detail:
-      'Official GrapheneOS flash, LUKS2/TPM2 sealing, or OEM repair in Repair Mode on an ESD-safe bench—never requesting your user unlock PIN.',
+      'We set up your device or complete your repair in Repair Mode on an ESD-safe bench — we never ask for your unlock PIN.',
   },
   {
     step: '04',
-    title: 'Verified Boot & Return',
+    title: 'Check & Enjoy',
     detail:
-      'Cross-check your hardware seal ID and SHA-256 verified boot fingerprint on first power-on. Backed by 12–24 month ACL warranty.',
+      'Match your security seal on delivery and verify your device in under a minute. Backed by a 12–24 month AU warranty.',
   },
 ];
 
@@ -130,11 +130,11 @@ export function HomePage({onNavigate}: PageProps) {
               <HStack gap={2} wrap="wrap" vAlign="center">
                 <Badge
                   variant="info"
-                  label="Australia-Wide Sovereign Mail-In"
+                  label="Australia-Wide Express Mail-In"
                 />
                 <Badge
                   variant="neutral"
-                  label="OAIC Privacy Act 1988 Compliant"
+                  label="12–24 Month AU Warranty"
                 />
               </HStack>
 
@@ -143,29 +143,29 @@ export function HomePage({onNavigate}: PageProps) {
               </Heading>
 
               <Text type="body" color="secondary">
-                Circular refurbished Pixels running GrapheneOS, hardened
-                ThinkPads, WireGuard-first routers, and OEM repairs that never
-                ask for your passcode. Built for journalists, clinicians,
-                lawyers, and everyday Australians.
+                Refurbished Google Pixels set up with GrapheneOS (no Google
+                tracking), security-hardened laptops, private Wi-Fi routers, and
+                genuine-part repairs that never ask for your PIN. Built for
+                everyday Australians who value their privacy.
               </Text>
 
               <HStack gap={3} wrap="wrap">
                 <Button
-                  label="Shop Encrypted Pixels"
+                  label="Shop Private Pixels"
                   variant="primary"
                   size="lg"
                   icon={<Icon icon={Smartphone} />}
                   onClick={() => onNavigate('phones')}
                 />
                 <Button
-                  label="Book Zero-Access Repair"
+                  label="Book a Repair"
                   variant="secondary"
                   size="lg"
                   icon={<Icon icon={Wrench} />}
                   onClick={() => onNavigate('repair')}
                 />
                 <Button
-                  label="Verify & ACL Trust"
+                  label="Trust & FAQ"
                   variant="ghost"
                   size="lg"
                   icon={<Icon icon={ShieldCheck} />}
@@ -204,9 +204,9 @@ export function HomePage({onNavigate}: PageProps) {
           <HStack hAlign="between" vAlign="end" wrap="wrap" gap={2}>
             <VStack gap={1}>
               <Text type="code" size="xsm" weight="bold" color="accent">
-                FOUR SOVEREIGN PILLARS
+                WHAT WE DO
               </Text>
-              <Heading level={2}>Hardware, Hardening &amp; Zero-Access Care</Heading>
+              <Heading level={2}>Simple, Private Tech &amp; Repairs</Heading>
             </VStack>
             <Text type="supporting" color="secondary">
               All prices in AUD incl. GST · 100% online nationwide Australia
@@ -261,14 +261,14 @@ export function HomePage({onNavigate}: PageProps) {
         <VStack gap={4}>
           <VStack gap={1}>
             <Text type="code" size="xsm" weight="bold" color="accent">
-              TRANSPARENT COSMETIC GRADING
+              CONDITION GRADES
             </Text>
             <Heading level={2}>
-              Circular Hardware Clarity, Cryptographically Verified
+              Pick Your Condition &amp; Budget
             </Heading>
             <Text type="body" color="secondary">
-              Every handset passes identical Titan M2, OLED, and RF diagnostics.
-              You only choose cosmetic condition and battery floor.
+              Every phone passes the exact same hardware, screen, and battery
+              checks. You just choose the cosmetic look you want.
             </Text>
           </VStack>
 
@@ -303,9 +303,9 @@ export function HomePage({onNavigate}: PageProps) {
         <VStack gap={4}>
           <VStack gap={1}>
             <Text type="code" size="xsm" weight="bold" color="accent">
-              CHAIN OF CUSTODY
+              HOW IT WORKS
             </Text>
-            <Heading level={2}>4-Step Sovereign Mail-In Flow</Heading>
+            <Heading level={2}>4 Simple Mail-In Steps</Heading>
           </VStack>
 
           <Grid columns={{minWidth: 230}} gap={4}>
@@ -335,26 +335,25 @@ export function HomePage({onNavigate}: PageProps) {
             <HStack gap={2} vAlign="center">
               <Icon icon={Lock} size="sm" color="accent" />
               <Heading level={3}>
-                Built for Scrutiny by Reddit, Lemmy &amp; Infosec Teardowns
+                Don’t Take Our Word for It — Check It Yourself
               </Heading>
             </HStack>
             <Text type="body" color="secondary">
-              Don’t trust marketing claims—inspect our verified boot hash
-              walkthrough, tamper-seal numbering (
-              <Code>DBT-AU-YYYYMMDD-XXXX</Code>), and Australian Consumer Law
-              commitments across r/GrapheneOS, r/privacy, r/AusTech, and Lemmy
-              c/privacy.
+              Every parcel ships with a numbered security seal (
+              <Code>DBT-AU-YYYYMMDD-XXXX</Code>) and a simple 60-second guide so
+              you can verify your device on arrival. Backed by Australian
+              Consumer Law and PayID ($0 fees).
             </Text>
           </VStack>
           <HStack gap={3} wrap="wrap">
             <Button
-              label="Inspect Trust & Verification"
+              label="Trust, Warranty & FAQ"
               variant="primary"
               size="md"
               onClick={() => onNavigate('trust')}
             />
             <Button
-              label="Configure Hardening"
+              label="Laptops & Wi-Fi"
               variant="secondary"
               size="md"
               onClick={() => onNavigate('hardening')}

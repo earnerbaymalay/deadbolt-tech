@@ -17,11 +17,11 @@ export const BRAND = {
   email: 'bench@deadbolttech.com.au',
   intakeEmail: 'intake@deadbolttech.com.au',
   payId: '0437640961',
-  tagline: 'Verifiable hardware. Zero blind trust.',
-  subTagline: 'Verifiable Endpoints. Zero Telemetry.',
-  repairPromise: 'Locked to you. Sealed in transit. Repaired without your passcode.',
+  tagline: 'Private phones, safer laptops & passcode-free repairs.',
+  subTagline: 'Australian Privacy Tech & Mail-In Repair',
+  repairPromise: 'Your device stays locked to you — repaired without your passcode.',
   abnNote:
-    '100% Australian Online Mail-In Privacy Hardware & Repair (AusPost Express Tamper-Sealed)',
+    'Australian Online Privacy Tech & Mail-In Repair (AusPost Express)',
 } as const;
 
 export const GRADES: Record<DeviceGrade, GradeInfo> = {

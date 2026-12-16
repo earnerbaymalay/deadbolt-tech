@@ -126,15 +126,15 @@ export function HardeningPage({onAddToCart, onNavigate}: PageProps) {
           <Grid columns={{minWidth: 300}} gap={5} align="center">
             <VStack gap={3}>
               <HStack gap={2} wrap="wrap" vAlign="center">
-                <Badge variant="info" label="LUKS2 + TPM 2.0" />
-                <Badge variant="info" label="WireGuard + OpenWrt / OPNsense" />
-                <Badge variant="success" label="12–24 Mo ACL" />
+                <Badge variant="info" label="Full-Disk Encryption" />
+                <Badge variant="info" label="Built-In VPN Routers" />
+                <Badge variant="success" label="12–24 Mo AU Warranty" />
               </HStack>
-              <Heading level={1}>Laptop Hardening &amp; Network Security</Heading>
+              <Heading level={1}>Laptop Security &amp; Private Wi-Fi</Heading>
               <Text type="body" color="secondary">
-                Send in your own laptop via tamper-sealed AusPost Express, order
-                a turnkey A-Grade ThinkPad, or deploy a pre-hardened WireGuard +
-                VLAN gateway for travel, home NBN, or SOHO offices.
+                Make your laptop or home Wi-Fi private without needing to be an
+                IT expert — send in your own laptop via Express Post, buy a
+                ready-to-go ThinkPad, or plug in a pre-configured VPN router.
               </Text>
             </VStack>
 

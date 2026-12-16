@@ -121,10 +121,10 @@ export function TrustAndStyleGuidePage({onNavigate}: PageProps) {
             <Badge variant="success" label="Australian Consumer Law" />
             <Badge variant="neutral" label={`ABN ${BRAND.abn}`} />
           </HStack>
-          <Heading level={1}>Trust, Verification &amp; ACL Center</Heading>
+          <Heading level={1}>Trust, Warranty &amp; FAQ</Heading>
           <Text type="body" color="secondary">
-            Cryptographic verification instructions, lawful Australian
-            positioning, tamper-seal checks, and 12–24 month ACL warranty terms.
+            How our security seals work, Australian banking app compatibility,
+            12–24 month warranty terms, and answers to common questions.
           </Text>
         </VStack>
       </Section>

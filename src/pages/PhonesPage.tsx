@@ -98,14 +98,14 @@ export function PhonesPage({onAddToCart, onNavigate}: PageProps) {
       <Section variant="section" padding={5}>
         <VStack gap={3}>
           <HStack gap={2} wrap="wrap" vAlign="center">
-            <Badge variant="success" label="GrapheneOS Verified Boot" />
-            <Badge variant="info" label="Locked Bootloader + Titan M2" />
+            <Badge variant="success" label="Ready to Use with GrapheneOS" />
+            <Badge variant="info" label="AU Banking & myGov Compatible" />
           </HStack>
-          <Heading level={1}>Encrypted Pixels Catalog</Heading>
+          <Heading level={1}>Private Google Pixels</Heading>
           <Text type="body" color="secondary">
-            Every handset ships from our Australian mail-in workshop with a serialized
-            AusPost Express tamper-evident seal (DBT-AU-YYYYMMDD-XXXX), Titan M2
-            verified boot hash card, and 12–24 month ACL warranty.
+            Every phone arrives ready to use with GrapheneOS installed, no
+            tracking, a numbered AusPost Express security seal, and a 12–24
+            month Australian warranty.
           </Text>
 
           <HStack gap={4} wrap="wrap" vAlign="center" hAlign="between">

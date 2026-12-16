@@ -207,14 +207,14 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
       <Section variant="section" padding={5}>
         <VStack gap={3}>
           <HStack gap={2} wrap="wrap" vAlign="center">
-            <Badge variant="success" label="Zero-Access Repair Mode" />
-            <Badge variant="info" label="Never Demands Unlock PIN" />
+            <Badge variant="success" label="Repair Mode Enabled" />
+            <Badge variant="info" label="Never Need Your PIN" />
           </HStack>
-          <Heading level={1}>Zero-Access Mail-In Repair Wizard</Heading>
+          <Heading level={1}>Passcode-Free Mail-In Repairs</Heading>
           <Text type="body" color="secondary">
-            OEM-grade OLED, battery, and hardware repairs without exposing your
-            photos, banking apps, or 2FA tokens. Dispatched nationwide via
-            serialized tamper-evident AusPost Express mailers.
+            Genuine-grade screen, battery, and charging port repairs without
+            exposing your photos, messages, or banking apps. Shipped Australia-wide
+            in tamper-sealed AusPost Express mailers.
           </Text>
 
           <SegmentedControl

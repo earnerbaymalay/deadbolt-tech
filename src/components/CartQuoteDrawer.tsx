@@ -179,7 +179,7 @@ export function CartQuoteDrawer({
     >
       <VStack gap={4}>
         <DialogHeader
-          title="Sovereign Order / Quote"
+          title="Your Order / Quote"
           subtitle={`PayID (${PAYMENT_RAILS.payId}) · BTC · XMR · ETH · AusPost Express`}
           onOpenChange={onOpenChange}
         />
@@ -414,7 +414,7 @@ export function CartQuoteDrawer({
               />
               <VStack gap={1}>
                 <Text type="supporting" weight="semibold">
-                  Preferred Payment Rail ($0 Surcharge)
+                  How would you like to pay? ($0 fees)
                 </Text>
                 <SegmentedControl
                   label="Preferred payment rail"
