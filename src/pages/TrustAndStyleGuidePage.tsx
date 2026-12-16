@@ -119,6 +119,7 @@ export function TrustAndStyleGuidePage({onNavigate}: PageProps) {
           <HStack gap={2} wrap="wrap" vAlign="center">
             <Badge variant="info" label="OAIC Privacy Act 1988" />
             <Badge variant="success" label="Australian Consumer Law" />
+            <Badge variant="neutral" label={`ABN ${BRAND.abn}`} />
           </HStack>
           <Heading level={1}>Trust, Verification &amp; ACL Center</Heading>
           <Text type="body" color="secondary">

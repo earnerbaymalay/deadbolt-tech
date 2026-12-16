@@ -42,8 +42,8 @@ export function SiteFooter() {
 
           <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
             <Text type="supporting" color="secondary">
-              © 2026 {BRAND.name} ({BRAND.domain} / {BRAND.shortDomain}) · All
-              prices in AUD incl. GST
+              © 2026 {BRAND.name} · ABN {BRAND.abn} ({BRAND.domain} /{' '}
+              {BRAND.shortDomain}) · All prices in AUD incl. GST
             </Text>
             <Text type="code" size="xsm" color="secondary">
               Bench &amp; PGP: {BRAND.email} · PayID: {BRAND.payId}

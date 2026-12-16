@@ -11,6 +11,7 @@ import type {
 
 export const BRAND = {
   name: 'Deadbolt Tech',
+  abn: '75 921 607 060',
   domain: 'deadbolttech.com.au',
   shortDomain: 'deadbolttech.au',
   email: 'bench@deadbolttech.com.au',
