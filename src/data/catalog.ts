@@ -16,7 +16,7 @@ export const BRAND = {
   shortDomain: 'deadbolttech.au',
   email: 'bench@deadbolttech.com.au',
   intakeEmail: 'intake@deadbolttech.com.au',
-  payId: 'pay@deadbolttech.com.au',
+  payId: '0437640961',
   tagline: 'Verifiable hardware. Zero blind trust.',
   subTagline: 'Verifiable Endpoints. Zero Telemetry.',
   repairPromise: 'Locked to you. Sealed in transit. Repaired without your passcode.',
