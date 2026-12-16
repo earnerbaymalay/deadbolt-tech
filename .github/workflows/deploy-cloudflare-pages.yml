@@ -44,9 +44,10 @@ jobs:
       - name: Build production bundle (Cloudflare Pages root)
         env:
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
-          VITE_STRIPE_PAYMENT_LINK: ${{ vars.VITE_STRIPE_PAYMENT_LINK }}
-          VITE_STRIPE_PAYMENT_LINK_QUOTE: ${{ vars.VITE_STRIPE_PAYMENT_LINK_QUOTE }}
-          VITE_STRIPE_PAYMENT_LINK_REPAIR: ${{ vars.VITE_STRIPE_PAYMENT_LINK_REPAIR }}
+          VITE_PAYID: ${{ vars.VITE_PAYID }}
+          VITE_BTC_ADDRESS: ${{ vars.VITE_BTC_ADDRESS }}
+          VITE_XMR_ADDRESS: ${{ vars.VITE_XMR_ADDRESS }}
+          VITE_ETH_ADDRESS: ${{ vars.VITE_ETH_ADDRESS }}
         run: npm run build
 
       - name: Check Cloudflare deploy credentials
@@ -87,9 +88,10 @@ jobs:
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
-          VITE_STRIPE_PAYMENT_LINK: ${{ vars.VITE_STRIPE_PAYMENT_LINK }}
-          VITE_STRIPE_PAYMENT_LINK_QUOTE: ${{ vars.VITE_STRIPE_PAYMENT_LINK_QUOTE }}
-          VITE_STRIPE_PAYMENT_LINK_REPAIR: ${{ vars.VITE_STRIPE_PAYMENT_LINK_REPAIR }}
+          VITE_PAYID: ${{ vars.VITE_PAYID }}
+          VITE_BTC_ADDRESS: ${{ vars.VITE_BTC_ADDRESS }}
+          VITE_XMR_ADDRESS: ${{ vars.VITE_XMR_ADDRESS }}
+          VITE_ETH_ADDRESS: ${{ vars.VITE_ETH_ADDRESS }}
         run: |
           npm run build
           cp dist/index.html dist/404.html

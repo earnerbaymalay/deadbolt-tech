@@ -30,6 +30,7 @@ interface IntakePayload {
   stateOrPostcode?: string;
   deviceModel: string;
   serviceRequested: string;
+  paymentMethod?: string;
   gradeOrCondition?: string;
   zeroAccessAcknowledged?: boolean;
   notes?: string;
@@ -181,6 +182,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     stateOrPostcode: payload.stateOrPostcode?.trim().slice(0, 32) || 'AU',
     deviceModel,
     serviceRequested,
+    paymentMethod: payload.paymentMethod?.trim().slice(0, 24) || 'PayID',
     gradeOrCondition: payload.gradeOrCondition?.trim().slice(0, 64) || 'Unspecified',
     zeroAccessAcknowledged: Boolean(payload.zeroAccessAcknowledged),
     notes: payload.notes?.trim().slice(0, 1500) || '',
@@ -232,6 +234,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
                 fields: [
                   {name: 'Reference', value: `\`${record.referenceId}\``, inline: true},
                   {name: 'Pillar', value: record.pillar.toUpperCase(), inline: true},
+                  {name: 'Payment Rail', value: record.paymentMethod, inline: true},
                   {name: 'Location', value: record.stateOrPostcode, inline: true},
                   {name: 'Customer', value: record.customerName, inline: true},
                   {name: 'Reply Email', value: record.contactEmail, inline: true},

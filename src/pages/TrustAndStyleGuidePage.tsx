@@ -64,10 +64,10 @@ const AU_BANKING_PAYMENT_ROWS = [
     status: '$0 surcharge — fastest AusPost dispatch clearance',
   },
   {
-    id: 'pay-stripe',
-    system: 'Stripe Payment Links (AU Domestic Card / Apple Pay)',
-    profile: 'Hosted Checkout',
-    status: '1.65% + A$0.30 AU domestic card fee',
+    id: 'pay-crypto',
+    system: 'Bitcoin (BTC) · Monero (XMR) · Ethereum (ETH)',
+    profile: 'Self-Custody Direct Settlement',
+    status: '$0 surcharge — fresh single-use address per order; AUD rate locked on confirmation',
   },
 ];
 
@@ -248,8 +248,8 @@ export function TrustAndStyleGuidePage({onNavigate}: PageProps) {
                 </Heading>
               </HStack>
               <Text type="supporting" color="secondary">
-                Verified Australian app compatibility and $0-surcharge PayID vs
-                Stripe Payment Link fee disclosure.
+                Verified Australian app compatibility plus $0-surcharge PayID
+                (Osko) and direct BTC / XMR / ETH settlement transparency.
               </Text>
               <Table
                 data={AU_BANKING_PAYMENT_ROWS}

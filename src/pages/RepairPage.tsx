@@ -3,7 +3,9 @@ import * as stylex from '@stylexjs/stylex';
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   PackageCheck,
   ShieldCheck,
   Wrench,
@@ -26,7 +28,12 @@ import {Switch} from '@astryxdesign/core/Switch';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {BRAND, REPAIR_SERVICES} from '../data/catalog';
-import {buildStripeCheckoutUrl} from '../config/stripeLinks';
+import {
+  copyToClipboard,
+  PAYMENT_METHODS,
+  PAYMENT_RAILS,
+  type PaymentMethod,
+} from '../config/payments';
 import {
   isTurnstileEnabled,
   TurnstileWidget,
@@ -64,6 +71,8 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
   const [signalHandle, setSignalHandle] = useState('');
   const [postcode, setPostcode] = useState('');
   const [notes, setNotes] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('PayID');
+  const [copiedField, setCopiedField] = useState<'payid' | 'ref' | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -119,6 +128,7 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
     setIsSubmitting(true);
 
     const combinedNotes = [
+      `Payment Rail: ${paymentMethod}`,
       includeExpressKit
         ? `AusPost Express Tamper-Sealed Kit (+A$${EXPRESS_KIT_AUD})`
         : 'Customer own tracked parcel',
@@ -139,6 +149,7 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
           stateOrPostcode: postcode.trim() || 'AU',
           deviceModel: trimmedModel,
           serviceRequested: activeService.fault,
+          paymentMethod,
           zeroAccessAcknowledged: ackNoPasscode && ackRepairMode,
           notes: combinedNotes,
           turnstileToken: turnstileToken || undefined,
@@ -222,30 +233,40 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
         <Banner
           status="success"
           title={`Zero-Access Repair Reference: ${bookingRef}`}
-          description={`Estimated total A$${totalEstimateAud.toLocaleString('en-AU')} for ${deviceModelInput || activeService.deviceCategory}. Keep your unlock PIN private — AusPost Express instructions and PayID (${BRAND.payId}) / Stripe invoice details will be sent to ${contactEmail}.`}
+          description={`Estimated total A$${totalEstimateAud.toLocaleString('en-AU')} for ${deviceModelInput || activeService.deviceCategory} (${paymentMethod}). Keep your unlock PIN private — pay via PayID (${PAYMENT_RAILS.payId}, $0 fee) or reply to your confirmation email for a fresh BTC / XMR / ETH address.`}
           endContent={
             <HStack gap={2} wrap="wrap">
-              {(() => {
-                const stripeUrl = buildStripeCheckoutUrl({
-                  kind: 'repair',
-                  referenceId: bookingRef,
-                  email: contactEmail,
-                });
-                if (!stripeUrl) return null;
-                return (
-                  <Button
-                    label="Pay via Stripe"
-                    variant="primary"
-                    size="sm"
-                    onClick={() =>
-                      window.open(stripeUrl, '_blank', 'noopener,noreferrer')
-                    }
-                  />
-                );
-              })()}
+              <Button
+                label={copiedField === 'payid' ? 'Copied PayID' : 'Copy PayID'}
+                variant="primary"
+                size="sm"
+                icon={<Icon icon={copiedField === 'payid' ? Check : Copy} />}
+                onClick={async () => {
+                  const ok = await copyToClipboard(PAYMENT_RAILS.payId);
+                  if (ok) {
+                    setCopiedField('payid');
+                    setTimeout(() => setCopiedField(null), 2000);
+                  }
+                }}
+              />
+              <Button
+                label={
+                  copiedField === 'ref' ? 'Copied Ref' : `Copy ${bookingRef}`
+                }
+                variant="secondary"
+                size="sm"
+                icon={<Icon icon={copiedField === 'ref' ? Check : Copy} />}
+                onClick={async () => {
+                  const ok = await copyToClipboard(bookingRef);
+                  if (ok) {
+                    setCopiedField('ref');
+                    setTimeout(() => setCopiedField(null), 2000);
+                  }
+                }}
+              />
               <Button
                 label="Add to Quote Drawer"
-                variant="secondary"
+                variant="ghost"
                 size="sm"
                 onClick={handleAddRepairToQuote}
               />
@@ -389,6 +410,25 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
                 onChange={setIncludeExpressKit}
               />
 
+              <VStack gap={1}>
+                <Text type="supporting" weight="semibold">
+                  Preferred Payment Rail ($0 Surcharge)
+                </Text>
+                <SegmentedControl
+                  label="Preferred payment rail"
+                  value={paymentMethod}
+                  onChange={(val) => setPaymentMethod(val as PaymentMethod)}
+                >
+                  {PAYMENT_METHODS.map((m) => (
+                    <SegmentedControlItem
+                      key={m.id}
+                      value={m.id}
+                      label={m.shortLabel}
+                    />
+                  ))}
+                </SegmentedControl>
+              </VStack>
+
               <input
                 type="text"
                 name="website"
@@ -490,6 +530,25 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
                 onChange={setNotes}
                 isOptional
               />
+
+              <VStack gap={1}>
+                <Text type="supporting" weight="semibold">
+                  Preferred Payment Rail ($0 Surcharge)
+                </Text>
+                <SegmentedControl
+                  label="Preferred payment rail"
+                  value={paymentMethod}
+                  onChange={(val) => setPaymentMethod(val as PaymentMethod)}
+                >
+                  {PAYMENT_METHODS.map((m) => (
+                    <SegmentedControlItem
+                      key={m.id}
+                      value={m.id}
+                      label={m.shortLabel}
+                    />
+                  ))}
+                </SegmentedControl>
+              </VStack>
 
               <input
                 type="text"

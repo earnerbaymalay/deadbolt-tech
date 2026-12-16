@@ -1,16 +1,28 @@
 import {useEffect, useState} from 'react';
 import * as stylex from '@stylexjs/stylex';
+import {Check, Copy} from 'lucide-react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog';
 import {Divider} from '@astryxdesign/core/Divider';
+import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@astryxdesign/core/SegmentedControl';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {BRAND} from '../data/catalog';
-import {buildStripeCheckoutUrl} from '../config/stripeLinks';
+import {
+  copyToClipboard,
+  getCryptoAddress,
+  PAYMENT_METHODS,
+  PAYMENT_RAILS,
+  type PaymentMethod,
+} from '../config/payments';
 import {isTurnstileEnabled, TurnstileWidget} from './TurnstileWidget';
 import type {CartItem} from '../types';
 
@@ -45,6 +57,8 @@ export function CartQuoteDrawer({
   const [contactEmail, setContactEmail] = useState('');
   const [signalHandle, setSignalHandle] = useState('');
   const [postcode, setPostcode] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('PayID');
+  const [copiedField, setCopiedField] = useState<'payid' | 'ref' | 'crypto' | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,6 +108,7 @@ export function CartQuoteDrawer({
       .join(', ');
     const serviceRequested = `Model B Hardware / Service Quote — Total A$${totalAud.toLocaleString('en-AU')} AUD`;
     const noteParts = [
+      `Payment Rail: ${paymentMethod}`,
       signalHandle.trim() ? `Signal / Matrix: ${signalHandle.trim()}` : null,
       `Subtotal A$${subtotalAud} + Shipping A$${shippingAud} = A$${totalAud} AUD`,
     ].filter(Boolean);
@@ -109,6 +124,7 @@ export function CartQuoteDrawer({
           stateOrPostcode: postcode.trim() || 'AU',
           deviceModel,
           serviceRequested,
+          paymentMethod,
           zeroAccessAcknowledged: true,
           notes: noteParts.join(' | '),
           turnstileToken: turnstileToken || undefined,
@@ -164,7 +180,7 @@ export function CartQuoteDrawer({
       <VStack gap={4}>
         <DialogHeader
           title="Sovereign Order / Quote"
-          subtitle={`PayID (${BRAND.payId}) or Stripe · AusPost Express Tamper-Sealed`}
+          subtitle={`PayID (${PAYMENT_RAILS.payId}) · BTC · XMR · ETH · AusPost Express`}
           onOpenChange={onOpenChange}
         />
 
@@ -183,52 +199,100 @@ export function CartQuoteDrawer({
             <Banner
               status="success"
               title={`Quote Reference ${submittedRef} Logged`}
-              description={`Intake logged for ${contactEmail}. We will dispatch your Stripe Payment Link (1.65% + A$0.30 AU domestic) or $0-surcharge PayID invoice (${BRAND.payId}) and serialized AusPost Express manifest.`}
+              description={`Intake logged for ${contactEmail} (${paymentMethod}). Use the one-click buttons below for instant PayID settlement ($0 fee) or check your email for your single-use ${paymentMethod === 'PayID' ? 'BTC / XMR / ETH' : paymentMethod} invoice and AusPost Express manifest.`}
             />
             <Card padding={3} variant="muted">
-              <VStack gap={1}>
+              <VStack gap={2}>
                 <Text type="code" size="xsm" weight="bold">
-                  PAYMENT &amp; DISPATCH CHANNELS
+                  PAYID / OSKO INSTANT SETTLEMENT ($0 SURCHARGE)
                 </Text>
-                <Text type="supporting" color="secondary">
-                  PayID ($0 surcharge): {BRAND.payId} · Reference: {submittedRef}
+                <Text type="code" size="xsm" color="secondary">
+                  PayID: {PAYMENT_RAILS.payId} · Ref: {submittedRef}
                 </Text>
-                <Text type="supporting" color="secondary">
-                  Stripe Payment Link: Dispatched to {contactEmail} upon build slot
-                  allocation.
+                <HStack gap={2} wrap="wrap">
+                  <Button
+                    label={copiedField === 'payid' ? 'Copied PayID' : 'Copy PayID'}
+                    size="sm"
+                    variant="primary"
+                    icon={<Icon icon={copiedField === 'payid' ? Check : Copy} />}
+                    onClick={async () => {
+                      const ok = await copyToClipboard(PAYMENT_RAILS.payId);
+                      if (ok) {
+                        setCopiedField('payid');
+                        setTimeout(() => setCopiedField(null), 2000);
+                      }
+                    }}
+                  />
+                  <Button
+                    label={
+                      copiedField === 'ref'
+                        ? 'Copied Reference'
+                        : `Copy Reference (${submittedRef})`
+                    }
+                    size="sm"
+                    variant="secondary"
+                    icon={<Icon icon={copiedField === 'ref' ? Check : Copy} />}
+                    onClick={async () => {
+                      const ok = await copyToClipboard(submittedRef);
+                      if (ok) {
+                        setCopiedField('ref');
+                        setTimeout(() => setCopiedField(null), 2000);
+                      }
+                    }}
+                  />
+                </HStack>
+                <Divider />
+                <Text type="code" size="xsm" weight="bold">
+                  DIRECT CRYPTO (BTC · XMR · ETH — 0% SURCHARGE)
                 </Text>
+                {(() => {
+                  const cryptoAddr = getCryptoAddress(paymentMethod);
+                  if (cryptoAddr) {
+                    return (
+                      <VStack gap={2}>
+                        <Text type="code" size="xsm" color="secondary">
+                          {paymentMethod}: {cryptoAddr}
+                        </Text>
+                        <Button
+                          label={
+                            copiedField === 'crypto'
+                              ? `Copied ${paymentMethod} Address`
+                              : `Copy ${paymentMethod} Address`
+                          }
+                          size="sm"
+                          variant="secondary"
+                          icon={
+                            <Icon icon={copiedField === 'crypto' ? Check : Copy} />
+                          }
+                          onClick={async () => {
+                            const ok = await copyToClipboard(cryptoAddr);
+                            if (ok) {
+                              setCopiedField('crypto');
+                              setTimeout(() => setCopiedField(null), 2000);
+                            }
+                          }}
+                        />
+                      </VStack>
+                    );
+                  }
+                  return (
+                    <Text type="supporting" color="secondary">
+                      Paying in BTC, XMR, or ETH? We send a fresh single-use
+                      address with an AUD-locked rate to {contactEmail} to
+                      prevent on-chain address reuse.
+                    </Text>
+                  );
+                })()}
               </VStack>
             </Card>
-            {(() => {
-              const stripeUrl = buildStripeCheckoutUrl({
-                kind: 'quote',
-                referenceId: submittedRef,
-                email: contactEmail,
-              });
-              if (!stripeUrl) return null;
-              return (
-                <Button
-                  label="Pay Now via Stripe (Card / Apple Pay)"
-                  variant="primary"
-                  size="md"
-                  onClick={() =>
-                    window.open(stripeUrl, '_blank', 'noopener,noreferrer')
-                  }
-                />
-              );
-            })()}
             <Button
               label="Done & Clear Queue"
               variant="secondary"
               size="md"
               onClick={() => {
                 setSubmittedRef(null);
-                if (isTurnstileEnabled && !turnstileToken) {
-      setSubmitError('Please complete the anti-spam verification check below.');
-      return;
-    }
-
-    setSubmitError(null);
+                setSubmitError(null);
+                setCopiedField(null);
                 setCustomerName('');
                 setContactEmail('');
                 setSignalHandle('');
@@ -348,6 +412,24 @@ export function CartQuoteDrawer({
                 onChange={setPostcode}
                 isOptional
               />
+              <VStack gap={1}>
+                <Text type="supporting" weight="semibold">
+                  Preferred Payment Rail ($0 Surcharge)
+                </Text>
+                <SegmentedControl
+                  label="Preferred payment rail"
+                  value={paymentMethod}
+                  onChange={(val) => setPaymentMethod(val as PaymentMethod)}
+                >
+                  {PAYMENT_METHODS.map((m) => (
+                    <SegmentedControlItem
+                      key={m.id}
+                      value={m.id}
+                      label={m.shortLabel}
+                    />
+                  ))}
+                </SegmentedControl>
+              </VStack>
               <input
                 type="text"
                 name="website"
@@ -360,8 +442,8 @@ export function CartQuoteDrawer({
               />
               <TurnstileWidget action="quote" onToken={setTurnstileToken} />
               <Text type="supporting" color="secondary">
-                Ready for PayID ({BRAND.payId}, $0 surcharge) or Stripe Payment
-                Link (1.65% + A$0.30).
+                Instant AU PayID ({PAYMENT_RAILS.payId}, $0 fee) or direct BTC /
+                XMR / ETH settlement with fresh per-order addresses.
               </Text>
               <HStack gap={2} hAlign="between" wrap="wrap">
                 <Button
@@ -371,7 +453,7 @@ export function CartQuoteDrawer({
                   onClick={onClearCart}
                 />
                 <Button
-                  label="Request Payment Link / PayID Invoice"
+                  label="Confirm Quote & Get Payment Details"
                   variant="primary"
                   size="md"
                   isLoading={isSubmitting}
