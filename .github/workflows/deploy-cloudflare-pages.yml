@@ -59,14 +59,6 @@ jobs:
             echo "::notice::CLOUDFLARE_API_TOKEN and/or CLOUDFLARE_ACCOUNT_ID secrets are not set yet — skipping Cloudflare Pages deploy."
           fi
 
-      - name: Publish to Cloudflare Pages
-        if: steps.cf_check.outputs.configured == 'true' && github.event_name != 'pull_request'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=deadbolt-tech
-
       - name: Sync Cloudflare Pages webhook secret
         if: steps.cf_check.outputs.configured == 'true' && github.event_name != 'pull_request'
         env:
@@ -74,9 +66,18 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           INTAKE_WEBHOOK_URL: ${{ secrets.INTAKE_WEBHOOK_URL }}
         run: |
-          if [ -n "$INTAKE_WEBHOOK_URL" ]; then
-            printf '%s' "$INTAKE_WEBHOOK_URL" | npx --yes wrangler@4 pages secret put INTAKE_WEBHOOK_URL --project-name=deadbolt-tech
+          CLEAN_URL="$(printf '%s' "$INTAKE_WEBHOOK_URL" | tr -d '\r\n')"
+          if [ -n "$CLEAN_URL" ]; then
+            printf '%s' "$CLEAN_URL" | npx --yes wrangler@4 pages secret put INTAKE_WEBHOOK_URL --project-name=deadbolt-tech
           fi
+
+      - name: Publish to Cloudflare Pages
+        if: steps.cf_check.outputs.configured == 'true' && github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=deadbolt-tech
 
       - name: Build production bundle (GitHub Pages subpath)
         if: github.event_name != 'pull_request'

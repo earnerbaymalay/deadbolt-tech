@@ -215,11 +215,12 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     }
   }
 
-  if (env.INTAKE_WEBHOOK_URL) {
+  const webhookUrl = env.INTAKE_WEBHOOK_URL?.trim();
+  if (webhookUrl) {
     try {
       const isDiscord =
-        env.INTAKE_WEBHOOK_URL.includes('discord.com/api/webhooks/') ||
-        env.INTAKE_WEBHOOK_URL.includes('discordapp.com/api/webhooks/');
+        webhookUrl.includes('discord.com/api/webhooks/') ||
+        webhookUrl.includes('discordapp.com/api/webhooks/');
 
       const webhookBody = isDiscord
         ? {
@@ -255,7 +256,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
             record,
           };
 
-      await fetch(env.INTAKE_WEBHOOK_URL, {
+      await fetch(webhookUrl, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(webhookBody),
