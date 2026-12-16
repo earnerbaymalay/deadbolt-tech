@@ -26,6 +26,7 @@ import {Switch} from '@astryxdesign/core/Switch';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {BRAND, REPAIR_SERVICES} from '../data/catalog';
+import {buildStripeCheckoutUrl} from '../config/stripeLinks';
 import {
   isTurnstileEnabled,
   TurnstileWidget,
@@ -223,12 +224,32 @@ export function RepairPage({onAddToCart, onNavigate}: PageProps) {
           title={`Zero-Access Repair Reference: ${bookingRef}`}
           description={`Estimated total A$${totalEstimateAud.toLocaleString('en-AU')} for ${deviceModelInput || activeService.deviceCategory}. Keep your unlock PIN private — AusPost Express instructions and PayID (${BRAND.payId}) / Stripe invoice details will be sent to ${contactEmail}.`}
           endContent={
-            <Button
-              label="Add to Quote Drawer"
-              variant="secondary"
-              size="sm"
-              onClick={handleAddRepairToQuote}
-            />
+            <HStack gap={2} wrap="wrap">
+              {(() => {
+                const stripeUrl = buildStripeCheckoutUrl({
+                  kind: 'repair',
+                  referenceId: bookingRef,
+                  email: contactEmail,
+                });
+                if (!stripeUrl) return null;
+                return (
+                  <Button
+                    label="Pay via Stripe"
+                    variant="primary"
+                    size="sm"
+                    onClick={() =>
+                      window.open(stripeUrl, '_blank', 'noopener,noreferrer')
+                    }
+                  />
+                );
+              })()}
+              <Button
+                label="Add to Quote Drawer"
+                variant="secondary"
+                size="sm"
+                onClick={handleAddRepairToQuote}
+              />
+            </HStack>
           }
         />
       )}

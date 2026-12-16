@@ -10,6 +10,7 @@ import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {BRAND} from '../data/catalog';
+import {buildStripeCheckoutUrl} from '../config/stripeLinks';
 import {isTurnstileEnabled, TurnstileWidget} from './TurnstileWidget';
 import type {CartItem} from '../types';
 
@@ -198,9 +199,27 @@ export function CartQuoteDrawer({
                 </Text>
               </VStack>
             </Card>
+            {(() => {
+              const stripeUrl = buildStripeCheckoutUrl({
+                kind: 'quote',
+                referenceId: submittedRef,
+                email: contactEmail,
+              });
+              if (!stripeUrl) return null;
+              return (
+                <Button
+                  label="Pay Now via Stripe (Card / Apple Pay)"
+                  variant="primary"
+                  size="md"
+                  onClick={() =>
+                    window.open(stripeUrl, '_blank', 'noopener,noreferrer')
+                  }
+                />
+              );
+            })()}
             <Button
               label="Done & Clear Queue"
-              variant="primary"
+              variant="secondary"
               size="md"
               onClick={() => {
                 setSubmittedRef(null);
